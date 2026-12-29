@@ -1,0 +1,164 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Platform {
+  INSTAGRAM
+  FACEBOOK
+  TIKTOK
+  LINKEDIN
+  X
+}
+
+enum MediaType {
+  IMAGE
+  VIDEO
+}
+
+enum PostStatus {
+  DRAFT
+  AWAITING_APPROVAL
+  SCHEDULED
+  PROCESSING
+  PUBLISHED
+  FAILED
+  CANCELLED
+}
+
+/// A person using Lazity. Identity is interface-agnostic: telegramId today,
+/// email/password or OAuth for web/desktop later.
+model User {
+  id          String          @id @default(cuid())
+  telegramId  String?         @unique
+  email       String?         @unique
+  name        String?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  preferences UserPreference?
+  aiCredential AiCredential?
+  accounts    SocialAccount[]
+  contents    Content[]
+}
+
+/// Personal writing style — editable without code changes.
+model UserPreference {
+  id                   String   @id @default(cuid())
+  userId               String   @unique
+  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tone                 String   @default("friendly, authentic, conversational")
+  language             String   @default("English")
+  emojiUsage           String   @default("moderate")
+  hashtagPreference    String   @default("a few relevant hashtags where the platform expects them")
+  captionLength        String   @default("medium")
+  avoidWords           String[] @default([])
+  platformInstructions Json     @default("{}")
+  examples             String[] @default([])
+  updatedAt            DateTime @updatedAt
+}
+
+/// Bring-your-own-key AI config. The API key is AES-256-GCM encrypted at rest.
+model AiCredential {
+  id           String   @id @default(cuid())
+  userId       String   @unique
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  provider     String // "openai" | "anthropic" | ...
+  model        String
+  encryptedKey String
+  keyLast4     String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+/// A connected social profile and which provider publishes to it.
+model SocialAccount {
+  id                String   @id @default(cuid())
+  userId            String
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  platform          Platform
+  provider          String // "buffer" | "zernio" | ...
+  providerAccountId String // e.g. Buffer profile id / Zernio account id
+  displayName       String?
+  active            Boolean  @default(true)
+  createdAt         DateTime @default(now())
+
+  @@unique([userId, platform, providerAccountId])
+}
+
+/// One thing the user wants to post (idea + optional media).
+model Content {
+  id        String          @id @default(cuid())
+  userId    String
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  idea      String?
+  context   String?
+  status    PostStatus      @default(DRAFT)
+  source    String          @default("telegram")
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+  media     Media[]
+  captions  Caption[]
+  jobs      PublishingJob[]
+}
+
+model Media {
+  id         String    @id @default(cuid())
+  contentId  String
+  content    Content   @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  type         MediaType
+  storageKey   String // object key in Backblaze B2 — URLs are generated on demand
+  thumbnailKey String? // still image the AI looks at (images: same key, videos: extracted frame)
+  mimeType     String?
+  sizeBytes    Int?
+  createdAt    DateTime  @default(now())
+}
+
+model Caption {
+  id        String   @id @default(cuid())
+  contentId String
+  content   Content  @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  platform  Platform
+  text      String
+  edited    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([contentId, platform])
+}
+
+/// One job per (content, platform). The unique constraint is the
+/// database-level guard against duplicate posts.
+model PublishingJob {
+  id          String              @id @default(cuid())
+  contentId   String
+  content     Content             @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  platform    Platform
+  provider    String
+  status      PostStatus          @default(AWAITING_APPROVAL)
+  scheduledAt DateTime?
+  attempts    Int                 @default(0)
+  lastError   String?
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+  results     PublishingResult[]
+
+  @@unique([contentId, platform])
+  @@index([status, scheduledAt])
+}
+
+/// Every attempt's raw outcome from the provider (audit trail).
+model PublishingResult {
+  id             String        @id @default(cuid())
+  jobId          String
+  job            PublishingJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  success        Boolean
+  providerPostId String?
+  postUrl        String?
+  response       Json?
+  error          String?
+  createdAt      DateTime      @default(now())
+}

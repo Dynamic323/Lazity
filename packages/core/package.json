@@ -1,0 +1,21 @@
+{
+  "name": "@lazity/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.39.0",
+    "@aws-sdk/client-s3": "^3.717.0",
+    "@aws-sdk/s3-request-presigner": "^3.717.0",
+    "@lazity/config": "*",
+    "@lazity/db": "*",
+    "bullmq": "^5.34.0",
+    "ffmpeg-static": "^5.2.0",
+    "ioredis": "^5.4.2",
+    "openai": "^4.77.0"
+  }
+}

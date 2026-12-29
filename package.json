@@ -1,0 +1,25 @@
+{
+  "name": "lazity",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AI-powered social media automation engine",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev:bot": "npm run dev -w @lazity/bot",
+    "dev:worker": "npm run dev -w @lazity/worker",
+    "start:bot": "npm run start -w @lazity/bot",
+    "start:worker": "npm run start -w @lazity/worker",
+    "db:generate": "npm run generate -w @lazity/db",
+    "db:migrate": "npm run migrate -w @lazity/db",
+    "db:studio": "npm run studio -w @lazity/db",
+    "infra:up": "docker compose up -d",
+    "infra:down": "docker compose down"
+  }
+}

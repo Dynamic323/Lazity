@@ -1,0 +1,16 @@
+{
+  "name": "@lazity/bot",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "dev": "node --watch src/index.js",
+    "start": "node src/index.js"
+  },
+  "dependencies": {
+    "@lazity/config": "*",
+    "@lazity/core": "*",
+    "telegraf": "^4.16.3"
+  }
+}
