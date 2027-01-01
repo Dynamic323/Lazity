@@ -1,6 +1,6 @@
 import { Worker } from 'bullmq';
 import { logger } from '@lazity/config';
-import { publishing, queue } from '@lazity/core';
+import { publishing, queue, notifications } from '@lazity/core';
 import { notifyResult } from './notifier.js';
 
 const RECONCILE_EVERY_MS = 5 * 60_000;
@@ -39,6 +39,7 @@ const shutdown = async (signal) => {
   clearInterval(reconcileTimer);
   await worker.close();
   await queue.closeQueue();
+  await notifications.closeNotificationPublisher();
   process.exit(0);
 };
 process.once('SIGINT', () => shutdown('SIGINT'));

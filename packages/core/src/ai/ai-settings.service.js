@@ -41,6 +41,6 @@ export async function removeAiKey(userId) {
 /** Internal: provider + decrypted key for an AI call. */
 export async function resolveAi(userId) {
   const c = await prisma.aiCredential.findUnique({ where: { userId } });
-  if (!c) throw new ValidationError('No AI key set. Add yours with /setai <openai|claude> <apiKey> [model].');
+  if (!c) throw new ValidationError('No AI key set. Add yours with /setai <openai|claude|gemini> <apiKey> [model].');
   return { provider: getAiProvider(c.provider), apiKey: decrypt(c.encryptedKey), model: c.model };
 }

@@ -5,7 +5,8 @@ import { config } from '@lazity/config';
 export const PUBLISH_QUEUE = 'lazity-publish';
 
 export function createRedisConnection() {
-  return new IORedis(config.REDIS_URL, { maxRetriesPerRequest: null });
+  // family: 0 enables dual-stack IPv4+IPv6 (required for Railway's *.railway.internal Redis)
+  return new IORedis(config.REDIS_URL, { maxRetriesPerRequest: null, family: 0 });
 }
 
 let queue;

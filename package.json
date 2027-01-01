@@ -13,8 +13,11 @@
   },
   "scripts": {
     "dev:bot": "npm run dev -w @lazity/bot",
+    "dev:wa": "npm run dev -w @lazity/whatsapp",
     "dev:worker": "npm run dev -w @lazity/worker",
+    "start": "node scripts/start.js",
     "start:bot": "npm run start -w @lazity/bot",
+    "start:wa": "npm run start -w @lazity/whatsapp",
     "start:worker": "npm run start -w @lazity/worker",
     "db:generate": "npm run generate -w @lazity/db",
     "db:migrate": "npm run migrate -w @lazity/db",

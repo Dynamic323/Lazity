@@ -16,3 +16,6 @@ export * as aiProviders from './ai/providers/index.js';
 export * as publishing from './publishing/publishing.service.js';
 export * as providers from './publishing/providers/index.js';
 export * as queue from './queue/index.js';
+export * as notifications from './queue/notifications.js';
+export * as security from './security/crypto.js';
+export * as time from './time.js';

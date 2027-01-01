@@ -2,18 +2,18 @@ import { spawn } from 'node:child_process';
 import { mkdtemp, writeFile, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import ffmpegPath from 'ffmpeg-static';
+import { config } from '@lazity/config';
 
-/** Grab a single JPEG frame (~1s in) from a video buffer using bundled ffmpeg. */
+/** Grab a single JPEG frame (~1s in) from a video buffer using system ffmpeg. */
 export async function extractVideoFrame(videoBuffer, { atSeconds = 1 } = {}) {
-  if (!ffmpegPath) throw new Error('ffmpeg binary not available');
+  const ffmpegBin = config.FFMPEG_PATH;
   const dir = await mkdtemp(path.join(tmpdir(), 'lazity-'));
   const input = path.join(dir, 'in');
   const output = path.join(dir, 'frame.jpg');
   try {
     await writeFile(input, videoBuffer);
-    await run(ffmpegPath, ['-y', '-ss', String(atSeconds), '-i', input, '-frames:v', '1', '-vf', 'scale=1024:-2', '-q:v', '3', output])
-      .catch(() => run(ffmpegPath, ['-y', '-i', input, '-frames:v', '1', '-vf', 'scale=1024:-2', '-q:v', '3', output])); // very short clip fallback
+    await run(ffmpegBin, ['-y', '-ss', String(atSeconds), '-i', input, '-frames:v', '1', '-vf', 'scale=1024:-2', '-q:v', '3', output])
+      .catch(() => run(ffmpegBin, ['-y', '-i', input, '-frames:v', '1', '-vf', 'scale=1024:-2', '-q:v', '3', output])); // very short clip fallback
     return await readFile(output);
   } finally {
     await rm(dir, { recursive: true, force: true });

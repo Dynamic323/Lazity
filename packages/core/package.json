@@ -14,7 +14,6 @@
     "@lazity/config": "*",
     "@lazity/db": "*",
     "bullmq": "^5.34.0",
-    "ffmpeg-static": "^5.2.0",
     "ioredis": "^5.4.2",
     "openai": "^4.77.0"
   }

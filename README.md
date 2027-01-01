@@ -1,15 +1,16 @@
 # Lazity
 
-AI-powered social media automation. Send an idea, photo or video to a Telegram bot → get platform-specific captions → edit/approve → publish now or schedule.
+AI-powered social media automation. Send an idea, photo or video via **Telegram or WhatsApp** → get platform-specific captions → edit/approve → publish now or schedule.
 
 ## Architecture
 
-npm-workspaces monorepo. **The engine (`@lazity/core`) knows nothing about Telegram.** Every interface — the bot today, a web app or desktop app later — is a thin shell that calls the same core functions.
+npm-workspaces monorepo. **The engine (`@lazity/core`) knows nothing about Telegram or WhatsApp.** Every interface — Telegram, WhatsApp, or a web/desktop app later — is a thin shell that calls the same core functions.
 
 ```
 lazity/
 ├── apps/                    # Things you run (interfaces + processes)
 │   ├── bot/                 # Telegram interface (Telegraf)
+│   ├── whatsapp/            # WhatsApp interface + QR/Pairing-Code connector (Baileys v7)
 │   ├── worker/              # Background publisher + scheduler (BullMQ)
 │   ├── (web/)               # future: Next.js / API server → imports @lazity/core
 │   └── (desktop/)           # future: Electron / Tauri       → imports @lazity/core
@@ -33,13 +34,16 @@ lazity/
 ```mermaid
 flowchart LR
   TG[Telegram] --> BOT[apps/bot]
+  WA[WhatsApp] --> WAAPP[apps/whatsapp]
   WEB["apps/web (future)"] -.-> CORE
   DESK["apps/desktop (future)"] -.-> CORE
   BOT --> CORE[packages/core]
+  WAAPP --> CORE
   CORE --> DB[(Postgres)]
   CORE --> Q[(Redis / BullMQ)]
   Q --> WORKER[apps/worker]
   WORKER --> CORE
+  WORKER -- "Redis pub/sub" --> WAAPP
   CORE --> BUF[Buffer API]
   CORE --> ZER[Zernio API]
   CORE --> B2[(Backblaze B2)]
@@ -65,8 +69,9 @@ npm install
 cp .env.example .env            # fill in tokens
 npm run infra:up                # Postgres + Redis in Docker
 npm run db:migrate              # create tables
-npm run dev:bot                 # terminal 1
-npm run dev:worker              # terminal 2
+npm run dev:bot                 # terminal 1 (Telegram)
+npm run dev:wa                  # terminal 2 (WhatsApp — pair at http://localhost:3001)
+npm run dev:worker              # terminal 3 (Background publisher)
 ```
 
 Then in Telegram:

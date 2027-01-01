@@ -30,19 +30,33 @@ enum PostStatus {
   CANCELLED
 }
 
-/// A person using Lazity. Identity is interface-agnostic: telegramId today,
+/// A person using Lazity. Identity is interface-agnostic: telegramId / WhatsApp today,
 /// email/password or OAuth for web/desktop later.
 model User {
-  id          String          @id @default(cuid())
-  telegramId  String?         @unique
-  email       String?         @unique
-  name        String?
-  createdAt   DateTime        @default(now())
-  updatedAt   DateTime        @updatedAt
-  preferences UserPreference?
-  aiCredential AiCredential?
-  accounts    SocialAccount[]
-  contents    Content[]
+  id            String          @id @default(cuid())
+  telegramId    String?         @unique
+  whatsappPhone String?         @unique
+  whatsappLid   String?         @unique
+  email         String?         @unique
+  name          String?
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  preferences   UserPreference?
+  aiCredential  AiCredential?
+  accounts      SocialAccount[]
+  contents      Content[]
+}
+
+/// Encrypted Baileys WhatsApp auth state (creds + Signal pre-keys/sessions/lid-mappings).
+/// Stored in Postgres so restarts/containers never lose Signal ratchet state.
+model WhatsappAuth {
+  sessionId String
+  key       String
+  value     String // AES-256-GCM encrypted JSON (serialized with Baileys BufferJSON)
+  updatedAt DateTime @updatedAt
+
+  @@id([sessionId, key])
+  @@index([sessionId])
 }
 
 /// Personal writing style — editable without code changes.

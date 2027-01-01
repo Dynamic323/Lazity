@@ -1,0 +1,24 @@
+{
+  "name": "@lazity/whatsapp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "dev": "node --watch src/index.js",
+    "start": "node src/index.js"
+  },
+  "dependencies": {
+    "@hapi/boom": "^10.0.1",
+    "@lazity/config": "*",
+    "@lazity/core": "*",
+    "@lazity/db": "*",
+    "@whiskeysockets/baileys": "7.0.0-rc.6",
+    "express": "^5.1.0",
+    "node-cache": "^5.1.2",
+    "pino": "^9.5.0",
+    "qrcode": "^1.5.4",
+    "qrcode-terminal": "^0.12.0",
+    "ws": "^8.18.0"
+  }
+}
